@@ -36,7 +36,8 @@ Klasörü taşırsan bu komutu yeniden çalıştır.
 
 ## Kullanım
 
-1. Masaüstündeki **TV Yayını** uygulamasını aç. Pencerede TV'ye yazılacak adres çıkar.
+1. Masaüstündeki **TV Yayını** uygulamasını aç. Önce görünümü seç (Enter = Kırp), sonra pencerede
+   TV'ye yazılacak adres çıkar.
 2. TV'nin tarayıcısında o adrese gir. Görüntü gelince kumandada **OK** ile tam ekrana al.
 3. Bitince **Yayını Kapat**. Ses Mac'in hoparlörüne geri döner.
 
@@ -46,7 +47,8 @@ Klasörü taşırsan bu komutu yeniden çalıştır.
 Uygulama olmadan:
 
 ```bash
-./baslat.sh   # yayını açar, adresi yazar
+./baslat.sh          # yayını açar (Kırp), adresi yazar
+./baslat.sh sigdir   # ya da: kirp, ger
 ./durdur.sh   # yayını kapatır, sesi geri verir
 ```
 
@@ -54,8 +56,12 @@ Sorun olursa kayıt dosyası: `yayin.log`.
 
 ## Nasıl çalışır
 
-- **Görüntü:** ffmpeg Mac ekranını alır, 1280×720 H.264'e çevirir. Mac'in 16:10 ekranı TV'ye
-  gerilerek sığdırılır.
+- **Görüntü:** ffmpeg Mac ekranını alır, 1280×720 H.264'e çevirir. Mac'in ekranı 16:10'a yakın,
+  TV 16:9; açılışta seçilir:
+  - **Kırp** (varsayılan): ortadaki 16:9 şerit. Tam ekran bir 16:9 video tam bu şeritte durur, TV'de
+    bozulmadan ve kenarsız görünür. Menü çubuğu ve Dock kesilir.
+  - **Sığdır:** bütün ekran, TV'de yanlarda siyah kenar.
+  - **Ger:** bütün ekran TV'yi doldurur, görüntü dikeyde ~%13 basık.
 - **Ses:** Mac'in ses çıkışı BlackHole'a alınır, sox oradan okur, ffmpeg MP2 olarak yayına ekler.
 - **Yayın:** HLS, 2 saniyelik parçalar, 8000 portu. TV'nin tarayıcısı bunu donanımla çözer.
 - Yayın açıkken Mac uyumaz; ekran uyursa kayıt durur.

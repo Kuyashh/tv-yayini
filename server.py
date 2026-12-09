@@ -11,6 +11,11 @@ Audio: sox reads the BlackHole loopback device. ffmpeg's avfoundation audio
 input drops buffers and produces audible clicks; sox does not. Audio keeps a
 sample-count clock (N/SR) so no resampling or padding is applied.
 
+The Mac screen is about 16:10 and the TV is 16:9. TV_GORUNTU picks the fit:
+kirp (default) keeps the centre 16:9 band, which is exactly the picture of a
+fullscreen 16:9 video; sigdir shows the whole screen with side bars; ger
+stretches the whole screen to fill the TV.
+
 Only one capture may run at a time: concurrent avfoundation screen captures
 stall each other, so every viewer shares this single HLS output.
 """
@@ -33,6 +38,13 @@ os.environ['PATH'] = '/opt/homebrew/bin:/usr/local/bin:' + os.environ.get('PATH'
 SOX_BIN = shutil.which('sox') or 'sox'
 FFMPEG_BIN = shutil.which('ffmpeg') or 'ffmpeg'
 
+FIT = {
+    'kirp': 'crop=iw:trunc(iw*9/32)*2:0:trunc((ih-iw*9/16)/4)*2,scale=1280:720',
+    'sigdir': 'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2',
+    'ger': 'scale=1280:720',
+}
+FIT_FILTER = FIT.get(os.environ.get('TV_GORUNTU', 'kirp'), FIT['kirp'])
+
 SOX = [SOX_BIN, '-q', '-t', 'coreaudio', 'BlackHole 2ch',
        '-t', 'raw', '-r', '48000', '-c', '2', '-b', '16', '-e', 'signed-integer', '-']
 
@@ -42,7 +54,7 @@ FFMPEG = [FFMPEG_BIN, '-nostdin', '-hide_banner', '-loglevel', 'error',
           '-thread_queue_size', '4096', '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', 'pipe:0',
           '-map', '0:v', '-map', '1:a',
           # Mac screen is 16:10; stretched to fill the 16:9 TV instead of pillarboxing.
-          '-vf', 'setpts=PTS-STARTPTS,scale=1280:720,setsar=1,format=yuv420p',
+          '-vf', 'setpts=PTS-STARTPTS,' + FIT_FILTER + ',setsar=1,format=yuv420p',
           '-af', 'asetpts=N/SR/TB',
           '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency',
           '-profile:v', 'main', '-level', '3.1',

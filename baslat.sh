@@ -1,6 +1,7 @@
 #!/bin/bash
 # Starts the TV stream and prints the address the TV should open.
 # Safe to run twice: a running stream is left as is.
+# Usage: baslat.sh [kirp|sigdir|ger]   (how the 16:10 screen fits the 16:9 TV)
 DIR="$(cd "$(dirname "$0")" && pwd)"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"   # Homebrew on Apple Silicon and Intel
 SAS=SwitchAudioSource
@@ -20,7 +21,7 @@ if [ "$current" != "BlackHole 2ch" ]; then
 fi
 "$SAS" -t output -s "BlackHole 2ch" >/dev/null
 
-nohup /usr/bin/python3 -I "$DIR/server.py" > "$DIR/yayin.log" 2>&1 &
+TV_GORUNTU="${1:-kirp}" nohup /usr/bin/python3 -I "$DIR/server.py" > "$DIR/yayin.log" 2>&1 &
 pid=$!
 echo "$pid" > "$PIDFILE"
 # Screen capture stops when the display sleeps; keep the Mac awake while streaming.
