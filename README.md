@@ -44,6 +44,14 @@ Klasörü taşırsan bu komutu yeniden çalıştır.
 İlk açılışta macOS ekran kaydı ve mikrofon izni ister (BlackHole bir ses girişi sayılır).
 İzin verdikten sonra uygulamayı bir kez kapatıp açmak gerekebilir.
 
+`./uygulama-yap.sh` ile uygulamayı yeniden ürettikten sonra eski izinler geçersiz kalabilir: ayarlarda açık
+görünür ama TV'ye görüntü gelmez. O zaman izinleri sıfırla ve uygulamayı yeniden aç, macOS tekrar sorar:
+
+```bash
+tccutil reset ScreenCapture local.tv-yayini
+tccutil reset Microphone local.tv-yayini
+```
+
 Uygulama olmadan:
 
 ```bash
